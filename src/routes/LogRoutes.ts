@@ -20,6 +20,7 @@ import {
   getAllArticlesAnalytics,
 } from "../controllers/PreviewVisitController";
 import verifyRequestToken from "../middlewares/verifyRequestToken";
+import requireLogReader from "../middlewares/requireLogReader";
 import verifyArticleTrackingRequest from "../middlewares/verifyArticleTrackingRequest";
 
 const router = express.Router();
@@ -27,14 +28,14 @@ const router = express.Router();
 // Basic log routes
 router.post("/logger", addLogs);
 router.get("/check", healthCheck);
-router.get("/package-logs", getPackageLogs);
-router.get("/application-logs", getApplicationLogs);
+router.get("/package-logs", requireLogReader("own"), getPackageLogs);
+router.get("/application-logs", requireLogReader("own"), getApplicationLogs);
 
 // Route / page analytics
-router.get("/analytics/activity", getUserRouteActivity);
-router.get("/analytics/page", getPageAnalytics);
-router.post("/analytics/page", getPageAnalytics);
-router.post("/analytics/routes-table", getRouteAnalyticsTable);
+router.get("/analytics/activity", requireLogReader("own"), getUserRouteActivity);
+router.get("/analytics/page", requireLogReader("admin"), getPageAnalytics);
+router.post("/analytics/page", requireLogReader("admin"), getPageAnalytics);
+router.post("/analytics/routes-table", requireLogReader("admin"), getRouteAnalyticsTable);
 
 // Preview-visit routes
 router.post(
